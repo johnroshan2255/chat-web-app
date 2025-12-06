@@ -1,0 +1,1443 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chat App</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b141a;
+      min-height: 100vh;
+      padding: 0;
+      margin: 0;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #111b21;
+      border-radius: 0;
+      box-shadow: none;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    .header {
+      background: #202c33;
+      color: #e9edef;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      flex-shrink: 0;
+      position: relative;
+    }
+    .header-content {
+      flex: 1;
+      text-align: center;
+    }
+    .header h1 { font-size: 16px; margin-bottom: 2px; font-weight: 500; }
+    .status { font-size: 11px; opacity: 0.7; color: #8696a0; }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .header-btn {
+      background: transparent;
+      border: none;
+      color: #8696a0;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .header-btn:hover {
+      background: rgba(255,255,255,0.1);
+      color: #e9edef;
+    }
+    .header-btn:active {
+      transform: scale(0.95);
+    }
+    .login-section {
+      padding: 20px;
+      display: flex;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      background: #111b21;
+      flex-shrink: 0;
+    }
+    .login-section input {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #2a3942;
+      border-radius: 8px;
+      font-size: 16px;
+      background: #202c33;
+      color: #e9edef;
+    }
+    .login-section input::placeholder {
+      color: #8696a0;
+    }
+    .login-section input:focus {
+      outline: none;
+      border-color: #00a884;
+    }
+    .btn {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 20px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    .btn-primary {
+      background: #00a884;
+      color: white;
+    }
+    .btn-primary:hover { background: #06cf9c; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-success {
+      background: #00a884;
+      color: white;
+    }
+    .btn-success:hover { background: #06cf9c; }
+    .btn-success:active { transform: scale(0.98); }
+    .btn-danger {
+      background: #e53e3e;
+      color: white;
+    }
+    .btn-danger:hover { background: #c53030; }
+    .btn-danger:active { transform: scale(0.98); }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .chat-section {
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      background: #202c33;
+      flex-shrink: 0;
+    }
+    .chat-section input {
+      width: 100%;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 20px;
+      font-size: 14px;
+      background: #2a3942;
+      color: #e9edef;
+      outline: none;
+    }
+    .chat-section input::placeholder {
+      color: #8696a0;
+    }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 8px;
+      background: #0b141a;
+      background-image: 
+        repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,.02) 10px, rgba(255,255,255,.02) 20px);
+      min-height: 0;
+    }
+    .message {
+      margin-bottom: 8px;
+      padding: 8px 12px;
+      border-radius: 7.5px;
+      max-width: 75%;
+      word-wrap: break-word;
+      animation: slideIn 0.3s;
+      position: relative;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .message.sent {
+      background: #005c4b;
+      color: #e9edef;
+      margin-left: auto;
+      text-align: left;
+    }
+    .message.received {
+      background: #202c33;
+      border: none;
+      color: #e9edef;
+    }
+    .message-sender {
+      font-weight: 600;
+      font-size: 12px;
+      margin-bottom: 5px;
+      opacity: 0.8;
+    }
+    .message-text {
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .audio-player {
+      margin-top: 8px;
+    }
+    .audio-player audio {
+      width: 100%;
+      max-width: 250px;
+      height: 30px;
+      filter: invert(1) hue-rotate(180deg);
+    }
+    .input-section {
+      padding: 8px;
+      background: #202c33;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      flex-shrink: 0;
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+    }
+    .input-row input {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 24px;
+      font-size: 15px;
+      background: #2a3942;
+      color: #e9edef;
+      outline: none;
+      min-width: 0;
+    }
+    .input-row input::placeholder {
+      color: #8696a0;
+    }
+    .input-row .btn-icon {
+      background: #00a884;
+      border: none;
+      color: white;
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 20px;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    .input-row .btn-icon:hover {
+      background: #06cf9c;
+      transform: scale(1.05);
+    }
+    .input-row .btn-icon:active {
+      transform: scale(0.95);
+    }
+    .input-row .btn-icon:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .input-row .btn-icon.recording {
+      background: #f56565;
+    }
+    .input-row .btn-icon.recording:hover {
+      background: #e53e3e;
+    }
+    .button-row {
+      display: none;
+    }
+    @media (max-width: 600px) {
+      .container { 
+        height: 100vh; 
+        border-radius: 0;
+        max-width: 100%;
+      }
+      body { 
+        padding: 0;
+        background: #e5ddd5;
+      }
+      .header { 
+        padding: 10px 12px;
+      }
+      .header h1 { 
+        font-size: 16px; 
+        margin-bottom: 2px;
+      }
+      .status {
+        font-size: 10px;
+      }
+      .message { 
+        max-width: 80%;
+        padding: 6px 10px;
+        font-size: 14px;
+      }
+      .message-text {
+        font-size: 14px;
+      }
+      .messages {
+        padding: 8px 6px;
+      }
+      .input-section {
+        padding: 6px 8px;
+        padding-bottom: max(6px, env(safe-area-inset-bottom));
+      }
+      .input-row {
+        gap: 6px;
+      }
+      .input-row input {
+        padding: 10px 14px;
+        font-size: 15px;
+      }
+      .input-row .btn-icon {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        max-width: 44px;
+        font-size: 18px;
+      }
+      .input-row input {
+        min-width: 0;
+        max-width: calc(100% - 108px);
+      }
+      .header-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 18px;
+        padding: 6px;
+      }
+      .chat-section {
+        padding: 6px 10px;
+      }
+      .chat-section input {
+        padding: 6px 10px;
+        font-size: 13px;
+      }
+      .room-info {
+        padding: 6px 10px;
+        font-size: 11px;
+      }
+      .members-section {
+        padding: 8px 10px;
+        max-height: 100px;
+      }
+      .members-title {
+        font-size: 11px;
+        margin-bottom: 6px;
+      }
+      .member-item {
+        padding: 3px 8px;
+        font-size: 11px;
+      }
+      .waiting-screen {
+        padding: 20px 15px;
+      }
+      .waiting-screen h3 {
+        font-size: 16px;
+      }
+      .waiting-screen p {
+        font-size: 13px;
+      }
+      .login-section {
+        padding: 15px;
+      }
+      .login-section input {
+        padding: 10px;
+        font-size: 15px;
+      }
+      .btn {
+        padding: 10px 16px;
+        font-size: 14px;
+      }
+    }
+    
+    /* Ensure input section stays at bottom */
+    @media (max-width: 600px) {
+      .input-section {
+        position: sticky;
+        bottom: 0;
+        z-index: 10;
+      }
+    }
+    .hidden { display: none; }
+    .recording {
+      background: #f56565 !important;
+      animation: pulse 1.5s infinite;
+    }
+    .call-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, #0b141a 0%, #1a2329 100%);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 60px 20px 40px;
+      color: #e9edef;
+    }
+    .call-screen.hidden {
+      display: none;
+    }
+    .call-info {
+      text-align: center;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .call-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: #202c33;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      margin-bottom: 20px;
+      border: 3px solid #00a884;
+    }
+    .call-name {
+      font-size: 24px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    .call-status {
+      font-size: 16px;
+      color: #8696a0;
+      margin-bottom: 4px;
+    }
+    .call-timer {
+      font-size: 14px;
+      color: #8696a0;
+    }
+    .call-actions {
+      display: flex;
+      gap: 40px;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 40px;
+    }
+    .call-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .call-btn-accept {
+      background: #00a884;
+      color: white;
+    }
+    .call-btn-accept:hover {
+      background: #06cf9c;
+      transform: scale(1.1);
+    }
+    .call-btn-reject {
+      background: #e53e3e;
+      color: white;
+    }
+    .call-btn-reject:hover {
+      background: #c53030;
+      transform: scale(1.1);
+    }
+    .call-btn-end {
+      background: #e53e3e;
+      color: white;
+    }
+    .call-btn-end:hover {
+      background: #c53030;
+      transform: scale(1.1);
+    }
+    .call-btn-mute {
+      background: #2a3942;
+      color: white;
+    }
+    .call-btn-mute:hover {
+      background: #36454f;
+      transform: scale(1.1);
+    }
+    .call-btn-mute.muted {
+      background: #e53e3e;
+    }
+    .call-btn-speaker {
+      background: #2a3942;
+      color: white;
+    }
+    .call-btn-speaker:hover {
+      background: #36454f;
+      transform: scale(1.1);
+    }
+    .call-btn-speaker.active {
+      background: #00a884;
+    }
+    .call-ringing {
+      animation: ring 0.5s ease-in-out infinite;
+    }
+    @keyframes ring {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    .in-call {
+      background: #38a169 !important;
+    }
+    .room-section {
+      padding: 15px;
+      border-bottom: 1px solid #eee;
+      background: #f7fafc;
+    }
+    .room-section input {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .members-section {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e0e0e0;
+      background: #36393f;
+      flex-shrink: 0;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+    .members-title {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #b9bbbe;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .members-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .member-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: #2f3136;
+      border-radius: 12px;
+      font-size: 12px;
+      border: none;
+      color: #dcddde;
+    }
+    .member-icon {
+      font-size: 16px;
+    }
+    .room-info {
+      padding: 8px 12px;
+      background: #111b21;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      font-size: 12px;
+      color: #8696a0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .room-info strong {
+      color: #2c7a7b;
+    }
+    .waiting-screen {
+      padding: 30px 20px;
+      text-align: center;
+      background: #1a2329;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      color: #8696a0;
+      flex-shrink: 0;
+    }
+    .waiting-screen.hidden {
+      display: none;
+    }
+    .waiting-screen h3 {
+      font-size: 18px;
+      margin-bottom: 10px;
+      color: #e9edef;
+    }
+    .waiting-screen p {
+      font-size: 14px;
+      opacity: 0.8;
+      color: #8696a0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-content">
+        <h1><i class="fas fa-comments"></i> Chat App</h1>
+        <div class="status" id="status">Connecting...</div>
+      </div>
+      <div class="header-actions">
+        <button class="header-btn hidden" id="callBtnHeader" title="Call"><i class="fas fa-phone"></i></button>
+        <button class="header-btn hidden" id="hangupBtnHeader" title="Hang up"><i class="fas fa-phone-slash"></i></button>
+      </div>
+    </div>
+
+    <div class="login-section" id="loginSection">
+      <div style="display: flex; flex-direction: column; gap: 10px; width: 100%;">
+        <input id="username" placeholder="Enter your username" />
+        <div style="display: flex; gap: 10px;">
+          <input id="roomName" placeholder="Room name" style="flex: 1;" />
+          <button class="btn btn-primary" id="btnCreateRoom">Create Room</button>
+        </div>
+        <div style="text-align: center; color: #666; font-size: 12px;">OR</div>
+        <div style="display: flex; gap: 10px;">
+          <input id="joinRoomName" placeholder="Room name to join" style="flex: 1;" />
+          <button class="btn btn-success" id="btnJoinRoom">Join Room</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="room-info hidden" id="roomInfo">
+      <div><strong>Room:</strong> <span id="currentRoomName">-</span></div>
+      <button class="btn btn-danger" id="btnLeaveRoom" style="padding: 6px 12px; font-size: 12px;">Leave Room</button>
+    </div>
+
+    <div class="members-section hidden" id="membersSection">
+      <div class="members-title"><i class="fas fa-users"></i> Members in Room:</div>
+      <div class="members-list" id="membersList"></div>
+    </div>
+
+    <div class="waiting-screen hidden" id="waitingScreen">
+      <h3><i class="fas fa-hourglass-half"></i> Waiting for other users to join</h3>
+      <p>You need at least 2 users in the room to chat, call, or record audio.</p>
+      <p>Share the room name with others to get started!</p>
+    </div>
+
+    <div class="chat-section hidden" id="chatSection">
+      <input id="to" placeholder="Send to username (optional - leave empty to send to room)" />
+    </div>
+
+    <div class="messages" id="msgs"></div>
+
+    <div class="input-section hidden" id="inputSection">
+      <div class="input-row">
+        <input id="text" placeholder="Type a message..." />
+        <button class="btn-icon hidden" id="startRec" title="Record Audio"><i class="fas fa-microphone"></i></button>
+        <button class="btn-icon" id="btnSend" title="Send"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+
+    <!-- Call Screen -->
+    <div class="call-screen hidden" id="callScreen">
+      <div class="call-info">
+        <div class="call-avatar" id="callAvatar">
+          <i class="fas fa-user"></i>
+        </div>
+        <div class="call-name" id="callName">-</div>
+        <div class="call-status" id="callStatus">Calling...</div>
+        <div class="call-timer hidden" id="callTimer">00:00</div>
+      </div>
+      <div class="call-actions" id="callActions">
+        <!-- Buttons will be added dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+  <script>
+    const socket = io(window.location.origin);
+    let username = null;
+    let roomName = null;
+    let localStream = null;
+    let pc = null;
+    let recorder = null;
+    let recordedChunks = [];
+    let roomMembers = [];
+    let isInCall = false;
+    let roomInCall = false;
+
+    const memberIcons = [
+      "fa-user", "fa-user-tie", "fa-user-graduate", "fa-user-ninja", 
+      "fa-user-astronaut", "fa-user-secret", "fa-user-md", "fa-user-cog",
+      "fa-user-friends", "fa-user-circle"
+    ];
+
+    socket.on("connect", () => {
+      console.log("✅ Socket connected", socket.id);
+      document.getElementById("status").innerHTML = "Connected <i class='fas fa-check-circle'></i>";
+    });
+
+    socket.on("disconnect", () => {
+      console.log("❌ Socket disconnected");
+      document.getElementById("status").innerHTML = "Disconnected <i class='fas fa-times-circle'></i>";
+    });
+
+    socket.on("error", d => {
+      console.error("❌ Error:", d.msg);
+        alert(d.msg);
+    });
+
+    socket.on("room_created", d => {
+      console.log("✅ Room created:", d);
+      username = d.username;
+      roomName = d.room_name;
+      roomMembers = d.members;
+      updateUI();
+      showNotification("<i class='fas fa-check-circle'></i> Room '" + roomName + "' created!");
+      updateMembersList();
+      socket.emit("get_members");
+      socket.emit("check_call_state");
+    });
+
+    socket.on("room_joined", d => {
+      console.log("✅ Joined room:", d);
+      username = d.username;
+      roomName = d.room_name;
+      roomMembers = d.members;
+      updateUI();
+      showNotification("<i class='fas fa-check-circle'></i> Joined room '" + roomName + "'!");
+      updateMembersList();
+      socket.emit("get_members");
+      socket.emit("check_call_state");
+    });
+
+    socket.on("user_left", d => {
+      console.log("👋 User left:", d);
+      roomMembers = d.members;
+      updateMembersList();
+      showNotification("<i class='fas fa-sign-out-alt'></i> " + d.username + " left the room");
+    });
+
+    socket.on("room_deleted", d => {
+      console.log("🗑️ Room deleted:", d);
+      showNotification("<i class='fas fa-trash'></i> " + d.msg);
+      resetUI();
+    });
+
+    socket.on("left_room", d => {
+      console.log("👋 Left room:", d);
+      showNotification("<i class='fas fa-sign-out-alt'></i> " + d.msg);
+      resetUI();
+    });
+
+    socket.on("members_list", d => {
+      roomMembers = d.members;
+      updateMembersList();
+    });
+
+    socket.on("call_started", d => {
+      console.log("📞 Call started:", d);
+      roomInCall = true;
+      updateCallStateUI();
+      if (d.caller !== username) {
+        showNotification("<i class='fas fa-phone'></i> " + d.caller + " started a " + (d.to === "room" ? "room call" : "call with " + d.to));
+      }
+    });
+
+    socket.on("call_ended", d => {
+      console.log("📵 Call ended:", d);
+      hideCallScreen();
+      if (pc) {
+        pc.close();
+        pc = null;
+      }
+      if (localStream) {
+        localStream.getTracks().forEach(t => t.stop());
+        localStream = null;
+      }
+      showNotification("<i class='fas fa-phone-slash'></i> " + d.msg);
+    });
+
+    socket.on("call_state", d => {
+      roomInCall = d.in_call;
+      updateCallStateUI();
+    });
+
+    function updateUI() {
+      document.getElementById("loginSection").classList.add("hidden");
+      document.getElementById("roomInfo").classList.remove("hidden");
+      document.getElementById("membersSection").classList.remove("hidden");
+      document.getElementById("currentRoomName").textContent = roomName;
+      document.getElementById("status").textContent = "👤 " + username + " | 🏠 " + roomName;
+      // Show call button in header
+      document.getElementById("callBtnHeader").classList.remove("hidden");
+      document.getElementById("hangupBtnHeader").classList.add("hidden");
+      // Show audio button
+      document.getElementById("startRec").classList.remove("hidden");
+      // updateMembersList will handle showing/hiding chat/input sections based on member count
+      updateMembersList();
+    }
+
+    function resetUI() {
+      username = null;
+      roomName = null;
+      roomMembers = [];
+      isInCall = false;
+      roomInCall = false;
+      document.getElementById("loginSection").classList.remove("hidden");
+      document.getElementById("roomInfo").classList.add("hidden");
+      document.getElementById("membersSection").classList.add("hidden");
+      document.getElementById("waitingScreen").classList.add("hidden");
+      document.getElementById("chatSection").classList.add("hidden");
+      document.getElementById("inputSection").classList.add("hidden");
+      document.getElementById("callBtnHeader").classList.add("hidden");
+      document.getElementById("hangupBtnHeader").classList.add("hidden");
+      document.getElementById("startRec").classList.add("hidden");
+      document.getElementById("username").value = "";
+      document.getElementById("roomName").value = "";
+      document.getElementById("joinRoomName").value = "";
+      document.getElementById("msgs").innerHTML = "";
+      document.getElementById("status").innerHTML = "Connected <i class='fas fa-check-circle'></i>";
+    }
+
+    function updateMembersList() {
+      const membersList = document.getElementById("membersList");
+      membersList.innerHTML = "";
+      roomMembers.forEach((member, index) => {
+        const memberDiv = document.createElement("div");
+        memberDiv.className = "member-item";
+        const iconClass = memberIcons[index % memberIcons.length];
+        memberDiv.innerHTML = `<span class="member-icon"><i class="fas ${iconClass}"></i></span><span>${escapeHtml(member)}</span>`;
+        membersList.appendChild(memberDiv);
+      });
+      
+      // Show/hide waiting screen and enable/disable features based on member count
+      const hasEnoughUsers = roomMembers.length >= 2;
+      const waitingScreen = document.getElementById("waitingScreen");
+      const chatSection = document.getElementById("chatSection");
+      const inputSection = document.getElementById("inputSection");
+      
+      if (hasEnoughUsers) {
+        waitingScreen.classList.add("hidden");
+        chatSection.classList.remove("hidden");
+        inputSection.classList.remove("hidden");
+      } else {
+        waitingScreen.classList.remove("hidden");
+        chatSection.classList.add("hidden");
+        inputSection.classList.add("hidden");
+      }
+      
+      // Update call/record button states
+      updateCallStateUI();
+    }
+
+    function updateCallStateUI() {
+      const callBtn = document.getElementById("callBtnHeader");
+      const startRec = document.getElementById("startRec");
+      const hasEnoughUsers = roomMembers.length >= 2;
+      
+      if (!hasEnoughUsers) {
+        // Not enough users, disable buttons
+        if (callBtn) callBtn.disabled = true;
+        if (startRec) startRec.disabled = true;
+        if (callBtn) callBtn.title = "At least 2 users required";
+        if (startRec) startRec.title = "At least 2 users required";
+      } else if (roomInCall && !isInCall) {
+        // Someone else is in a call, disable buttons
+        if (callBtn) callBtn.disabled = true;
+        if (startRec) startRec.disabled = true;
+        if (callBtn) callBtn.title = "Room is in a call";
+        if (startRec) startRec.title = "Room is in a call";
+      } else {
+        // No call or user is in call, enable buttons
+        if (callBtn) callBtn.disabled = false;
+        if (startRec) startRec.disabled = false;
+        if (callBtn) callBtn.title = "";
+        if (startRec) startRec.title = "";
+      }
+    }
+
+    socket.on("msg", d => {
+      console.log("📨 Message received:", d);
+      const div = document.getElementById("msgs");
+      const msgDiv = document.createElement("div");
+      msgDiv.className = "message " + (d.from === username ? "sent" : "received");
+      
+      let content = `<div class="message-sender">${d.from}</div>`;
+      if (d.text) {
+        content += `<div class="message-text">${escapeHtml(d.text)}</div>`;
+      }
+      if (d.audioUrl) {
+        content += `<div class="audio-player"><audio controls src="${d.audioUrl}"></audio></div>`;
+      }
+      msgDiv.innerHTML = content;
+      div.appendChild(msgDiv);
+      div.scrollTop = div.scrollHeight;
+    });
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // WebRTC Signaling
+    socket.on("incoming_call", async (data) => {
+      console.log("📞 Incoming call from:", data.caller);
+      
+      // Store incoming call data
+      incomingCallData = data;
+      
+      // Stop recording if active
+      if (recorder && recorder.state !== "inactive") {
+        console.log("⏹️ Stopping recording to answer call...");
+        recorder.stop();
+        recorder.onstop = null;
+        isRecording = false;
+        document.getElementById("startRec").classList.remove("recording");
+        document.getElementById("startRec").innerHTML = "<i class='fas fa-microphone'></i>";
+        document.getElementById("startRec").title = "Record Audio";
+        recordedChunks = [];
+      }
+      
+      // Show incoming call screen
+      showIncomingCallScreen(data.caller, data.to);
+    });
+
+    socket.on("call_ringing", (data) => {
+      // Show outgoing call screen
+      showOutgoingCallScreen(data.to);
+    });
+
+    socket.on("call_accepted", (data) => {
+      // Only update if we're the one who accepted (not for room call notifications)
+      if (isInCall) {
+        document.getElementById("callStatus").textContent = "Connected";
+        document.getElementById("callTimer").classList.remove("hidden");
+        document.getElementById("callAvatar").classList.remove("call-ringing");
+        startCallTimer();
+        
+        // Show call controls (mute, end, speaker) - remove accept/reject buttons
+        showCallControls();
+      }
+    });
+
+    socket.on("user_accepted_call", (data) => {
+      // Another user accepted the call (for room calls)
+      // Don't hide the incoming call screen - we still need to accept
+      if (!isInCall) {
+        showNotification("<i class='fas fa-user-check'></i> " + data.from + " joined the call");
+        // Keep showing incoming call screen so user can still accept
+      }
+    });
+
+    socket.on("call_rejected", (data) => {
+      // Don't hide call screen for room calls - others can still accept
+      showNotification("<i class='fas fa-phone-slash'></i> " + data.from + " rejected the call");
+    });
+
+    socket.on("user_left_call", (data) => {
+      // A user left the call, but call continues if others are still in it
+      showNotification("<i class='fas fa-user-minus'></i> " + data.from + " left the call");
+    });
+
+    socket.on("call_continues", (data) => {
+      // Call continues with remaining users
+      showNotification("<i class='fas fa-info-circle'></i> " + data.msg);
+    });
+
+    socket.on("call_timeout", (data) => {
+      hideCallScreen();
+      showNotification("<i class='fas fa-clock'></i> " + data.msg);
+    });
+
+    function showIncomingCallScreen(caller, to) {
+      // Don't show accept/reject if already in call
+      if (isInCall) {
+        return;
+      }
+      
+      const callScreen = document.getElementById("callScreen");
+      const callName = document.getElementById("callName");
+      const callStatus = document.getElementById("callStatus");
+      const callActions = document.getElementById("callActions");
+      const callAvatar = document.getElementById("callAvatar");
+      const callTimer = document.getElementById("callTimer");
+      
+      callName.textContent = caller;
+      callStatus.textContent = to === "room" ? "Room call" : "Incoming call";
+      callTimer.classList.add("hidden");
+      callAvatar.innerHTML = "<i class='fas fa-user'></i>";
+      callAvatar.classList.add("call-ringing");
+      
+      callActions.innerHTML = `
+        <button class="call-btn call-btn-accept" id="btnAcceptCall" title="Accept">
+          <i class="fas fa-phone"></i>
+        </button>
+        <button class="call-btn call-btn-reject" id="btnRejectCall" title="Reject">
+          <i class="fas fa-phone-slash"></i>
+        </button>
+      `;
+      
+      callScreen.classList.remove("hidden");
+      
+      // Accept call
+      document.getElementById("btnAcceptCall").onclick = async () => {
+        await acceptCall(caller, to);
+      };
+      
+      // Reject call
+      document.getElementById("btnRejectCall").onclick = () => {
+        socket.emit("call-reject");
+        hideCallScreen();
+      };
+    }
+
+    function showOutgoingCallScreen(to) {
+      const callScreen = document.getElementById("callScreen");
+      const callName = document.getElementById("callName");
+      const callStatus = document.getElementById("callStatus");
+      const callActions = document.getElementById("callActions");
+      const callAvatar = document.getElementById("callAvatar");
+      const callTimer = document.getElementById("callTimer");
+      
+      callName.textContent = to === "room" ? "Room Call" : to;
+      callStatus.textContent = "Calling...";
+      callTimer.classList.add("hidden");
+      callAvatar.innerHTML = "<i class='fas fa-user'></i>";
+      callAvatar.classList.add("call-ringing");
+      
+      callActions.innerHTML = `
+        <button class="call-btn call-btn-end" id="btnEndCall" title="End Call">
+          <i class="fas fa-phone-slash"></i>
+        </button>
+      `;
+      
+      callScreen.classList.remove("hidden");
+      
+      document.getElementById("btnEndCall").onclick = () => {
+        socket.emit("webrtc-hangup");
+        hideCallScreen();
+      };
+    }
+
+    let incomingCallData = null;
+
+    let isMuted = false;
+    let isSpeakerOn = false;
+
+    async function acceptCall(caller, to) {
+      if (!incomingCallData || !incomingCallData.sdp) {
+        console.error("No incoming call data");
+        return;
+      }
+      
+      // Check microphone availability before accepting
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        // Release the stream immediately, we'll get it again in ensurePeerConnection
+        stream.getTracks().forEach(track => track.stop());
+      } catch(err) {
+        alert("Microphone not available: " + err.message);
+        return;
+      }
+      
+      try {
+        await ensurePeerConnection();
+        await pc.setRemoteDescription(new RTCSessionDescription(incomingCallData.sdp));
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        socket.emit("webrtc-answer", { to: caller || "", sdp: pc.localDescription });
+        
+        document.getElementById("callStatus").textContent = "Connected";
+        document.getElementById("callTimer").classList.remove("hidden");
+        document.getElementById("callAvatar").classList.remove("call-ringing");
+        startCallTimer();
+        
+        // Show call controls (mute, end, speaker)
+        showCallControls();
+        
+        isInCall = true;
+        roomInCall = true;
+        document.getElementById("callBtnHeader").classList.add("hidden");
+        document.getElementById("hangupBtnHeader").classList.remove("hidden");
+        updateCallStateUI();
+        
+        incomingCallData = null;
+      } catch(err) {
+        console.error("Error accepting call:", err);
+        hideCallScreen();
+        alert("Failed to accept call: " + err.message);
+      }
+    }
+
+    function showCallControls() {
+      const callActions = document.getElementById("callActions");
+      callActions.innerHTML = `
+        <button class="call-btn call-btn-mute" id="btnMute" title="Mute">
+          <i class="fas fa-microphone"></i>
+        </button>
+        <button class="call-btn call-btn-end" id="btnEndCall" title="End Call">
+          <i class="fas fa-phone-slash"></i>
+        </button>
+        <button class="call-btn call-btn-speaker" id="btnSpeaker" title="Speaker">
+          <i class="fas fa-volume-up"></i>
+        </button>
+      `;
+      
+      // Mute button
+      document.getElementById("btnMute").onclick = () => {
+        isMuted = !isMuted;
+        const btn = document.getElementById("btnMute");
+        if (isMuted) {
+          btn.classList.add("muted");
+          btn.innerHTML = "<i class='fas fa-microphone-slash'></i>";
+          btn.title = "Unmute";
+          if (localStream) {
+            localStream.getAudioTracks().forEach(track => track.enabled = false);
+          }
+        } else {
+          btn.classList.remove("muted");
+          btn.innerHTML = "<i class='fas fa-microphone'></i>";
+          btn.title = "Mute";
+          if (localStream) {
+            localStream.getAudioTracks().forEach(track => track.enabled = true);
+          }
+        }
+      };
+      
+      // End call button
+      document.getElementById("btnEndCall").onclick = () => {
+        socket.emit("webrtc-hangup");
+        hideCallScreen();
+        if (pc) {
+          pc.close();
+          pc = null;
+        }
+        if (localStream) {
+          localStream.getTracks().forEach(t => t.stop());
+          localStream = null;
+        }
+      };
+      
+      // Speaker button
+      document.getElementById("btnSpeaker").onclick = () => {
+        isSpeakerOn = !isSpeakerOn;
+        const btn = document.getElementById("btnSpeaker");
+        if (isSpeakerOn) {
+          btn.classList.add("active");
+          btn.innerHTML = "<i class='fas fa-volume-up'></i>";
+          btn.title = "Speaker On";
+        } else {
+          btn.classList.remove("active");
+          btn.innerHTML = "<i class='fas fa-volume-down'></i>";
+          btn.title = "Speaker Off";
+        }
+        // Note: Speaker control is typically handled by the audio element's volume
+        // This is a UI indicator, actual speaker control depends on device settings
+      };
+    }
+
+    function hideCallScreen() {
+      document.getElementById("callScreen").classList.add("hidden");
+      document.getElementById("callTimer").classList.add("hidden");
+      document.getElementById("callAvatar").classList.remove("call-ringing");
+      stopCallTimer();
+      isInCall = false;
+      roomInCall = false;
+      document.getElementById("callBtnHeader").classList.remove("hidden");
+      document.getElementById("hangupBtnHeader").classList.add("hidden");
+      updateCallStateUI();
+    }
+
+    let callTimerInterval = null;
+    let callStartTime = null;
+
+    function startCallTimer() {
+      callStartTime = Date.now();
+      callTimerInterval = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - callStartTime) / 1000);
+        const minutes = Math.floor(elapsed / 60);
+        const seconds = elapsed % 60;
+        document.getElementById("callTimer").textContent = 
+          `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+      }, 1000);
+    }
+
+    function stopCallTimer() {
+      if (callTimerInterval) {
+        clearInterval(callTimerInterval);
+        callTimerInterval = null;
+      }
+      callStartTime = null;
+    }
+
+    socket.on("webrtc-answer", async (data) => {
+      console.log("✅ Call answered by:", data.from);
+      if (pc) {
+        await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
+        showNotification("<i class='fas fa-check-circle'></i> Call connected!");
+      }
+    });
+
+    socket.on("webrtc-ice-candidate", async (data) => {
+      console.log("🧊 ICE candidate received");
+      if (pc && data.candidate) {
+        try { 
+          await pc.addIceCandidate(data.candidate); 
+        } catch(e){ 
+          console.warn("ICE error:", e); 
+        }
+      }
+    });
+
+    function showNotification(msg) {
+      const div = document.getElementById("msgs");
+      const notifDiv = document.createElement("div");
+      notifDiv.style.cssText = "text-align:center;padding:10px;background:rgba(255,255,255,0.1);border-radius:8px;margin:10px auto;max-width:80%;font-size:13px;color:#8696a0;";
+      notifDiv.innerHTML = msg;
+      div.appendChild(notifDiv);
+      div.scrollTop = div.scrollHeight;
+    }
+
+    // Create Room
+    document.getElementById("btnCreateRoom").onclick = () => {
+      const uname = document.getElementById("username").value.trim();
+      const rname = document.getElementById("roomName").value.trim();
+      if (!uname) return alert("⚠️ Username required");
+      if (!rname) return alert("⚠️ Room name required");
+      socket.emit("create_room", { username: uname, room_name: rname });
+    };
+
+    // Join Room
+    document.getElementById("btnJoinRoom").onclick = () => {
+      const uname = document.getElementById("username").value.trim();
+      const rname = document.getElementById("joinRoomName").value.trim();
+      if (!uname) return alert("⚠️ Username required");
+      if (!rname) return alert("⚠️ Room name required");
+      socket.emit("join_room", { username: uname, room_name: rname });
+    };
+
+    // Leave Room
+    document.getElementById("btnLeaveRoom").onclick = () => {
+      if (confirm("Are you sure you want to leave the room?")) {
+        socket.emit("leave_room");
+      }
+    };
+
+    // Send text message
+    document.getElementById("btnSend").onclick = () => {
+      if (roomMembers.length < 2) {
+        alert("At least 2 users must be in the room to send messages.");
+        return;
+      }
+      const to = document.getElementById("to").value.trim();
+      const text = document.getElementById("text").value.trim();
+      if (!text) return alert("Please type a message");
+      if (to) {
+        console.log("📤 Sending message to:", to);
+      } else {
+        console.log("📤 Sending message to room");
+      }
+      socket.emit("msg", { to: to || "", text });
+      document.getElementById("text").value = "";
+    };
+
+    document.getElementById("text").onkeypress = (e) => {
+      if (e.key === "Enter") document.getElementById("btnSend").click();
+    };
+
+    // Audio Recording - Toggle between record and stop
+    let isRecording = false;
+    document.getElementById("startRec").onclick = async () => {
+      if (isRecording) {
+        // Stop recording
+        console.log("⏹️ Stopping recording...");
+        recorder.stop();
+        recorder.onstop = async () => {
+          const blob = new Blob(recordedChunks, { type: "audio/webm" });
+          console.log("📤 Uploading audio... Size:", blob.size, "bytes");
+          
+          const fd = new FormData();
+          fd.append("audio", blob, "voice.webm");
+          
+          try {
+            const res = await fetch(window.location.origin + "/upload/audio", { 
+              method: "POST", 
+              body: fd 
+            });
+            const j = await res.json();
+            console.log("✅ Audio uploaded:", j.url);
+            
+            const to = document.getElementById("to").value.trim();
+            if (to) {
+              console.log("📤 Sending audio message to:", to);
+            } else {
+              console.log("📤 Sending audio message to room");
+            }
+            socket.emit("msg", { to: to || "", text: "", audioUrl: j.url });
+            
+            showNotification("<i class='fas fa-check-circle'></i> Audio message sent!");
+          } catch(err) {
+            console.error("❌ Upload error:", err);
+            alert("Failed to upload audio");
+          }
+          
+          // Reset button state
+          isRecording = false;
+          document.getElementById("startRec").classList.remove("recording");
+          document.getElementById("startRec").innerHTML = "<i class='fas fa-microphone'></i>";
+          document.getElementById("startRec").title = "Record Audio";
+        };
+      } else {
+        // Start recording
+        if (roomMembers.length < 2) {
+          alert("At least 2 users must be in the room to record audio.");
+          return;
+        }
+        if (roomInCall) {
+          alert("Room is in a call. Please wait for the call to end.");
+          return;
+        }
+        if (isInCall) {
+          alert("You are in a call. Please end the call first.");
+          return;
+        }
+        try {
+          console.log("🎤 Starting audio recording...");
+          const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recorder = new MediaRecorder(s);
+          recordedChunks = [];
+          recorder.ondataavailable = e => recordedChunks.push(e.data);
+          recorder.start();
+          
+          isRecording = true;
+          document.getElementById("startRec").classList.add("recording");
+          document.getElementById("startRec").innerHTML = "<i class='fas fa-pause'></i>";
+          document.getElementById("startRec").title = "Stop Recording";
+          showNotification("<i class='fas fa-circle' style='color:#f56565'></i> Recording audio...");
+        } catch(err) {
+          console.error("❌ Microphone error:", err);
+          alert("Could not access microphone: " + err.message);
+        }
+      }
+    };
+
+    // WebRTC Call Functions
+    async function ensurePeerConnection() {
+      if (pc) return;
+      console.log("🔗 Creating peer connection...");
+      
+      pc = new RTCPeerConnection({
+        iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+      });
+
+      pc.onicecandidate = (e) => {
+        if (e.candidate) {
+          const to = document.getElementById("to").value.trim();
+          console.log("🧊 Sending ICE candidate to:", to || "room");
+          socket.emit("webrtc-ice-candidate", { to: to || "", candidate: e.candidate });
+        }
+      };
+
+      pc.ontrack = (e) => {
+        console.log("🔊 Received remote audio track");
+        const aud = document.createElement("audio");
+        aud.autoplay = true;
+        aud.srcObject = e.streams[0];
+        document.body.appendChild(aud);
+        showNotification("<i class='fas fa-volume-up'></i> Audio stream connected");
+      };
+
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        localStream.getTracks().forEach(t => {
+          console.log("➕ Adding local audio track");
+          pc.addTrack(t, localStream);
+        });
+      } catch(err) {
+        console.error("❌ Microphone error:", err);
+        alert("❌ Could not access microphone: " + err.message);
+        throw err;
+      }
+    }
+
+    // Start Call
+    document.getElementById("callBtnHeader").onclick = async () => {
+      if (roomMembers.length < 2) {
+        alert("At least 2 users must be in the room to make a call.");
+        return;
+      }
+      if (roomInCall) {
+        alert("⚠️ Room is in a call. Please wait for the call to end.");
+        return;
+      }
+      
+      // Stop recording if active
+      if (recorder && recorder.state !== "inactive") {
+        console.log("⏹️ Stopping recording to start call...");
+        recorder.stop();
+        recorder.onstop = null; // Clear the handler to prevent upload
+        isRecording = false;
+        document.getElementById("startRec").classList.remove("recording");
+        document.getElementById("startRec").innerHTML = "<i class='fas fa-microphone'></i>";
+        document.getElementById("startRec").title = "Record Audio";
+        recordedChunks = [];
+        showNotification("<i class='fas fa-stop'></i> Recording stopped for call");
+      }
+      
+      const to = document.getElementById("to").value.trim();
+      
+      console.log("📞 Calling:", to || "room");
+      try {
+        await ensurePeerConnection();
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        socket.emit("webrtc-offer", { to: to || "", sdp: pc.localDescription });
+        
+        // Show outgoing call screen will be handled by call_ringing event
+      } catch(err) {
+        console.error("❌ Call error:", err);
+        alert("Failed to start call: " + err.message);
+        isInCall = false;
+        roomInCall = false;
+        updateCallStateUI();
+      }
+    };
+
+    // Hang up
+    document.getElementById("hangupBtnHeader").onclick = () => {
+      console.log("📵 Hanging up...");
+      socket.emit("webrtc-hangup");
+      hideCallScreen();
+      if (pc) {
+        pc.close();
+        pc = null;
+      }
+      if (localStream) {
+        localStream.getTracks().forEach(t => t.stop());
+        localStream = null;
+      }
+      showNotification("<i class='fas fa-phone-slash'></i> Call ended");
+    };
+  </script>
+</body>
+</html>
