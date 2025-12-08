@@ -38,7 +38,22 @@ def upload_audio():
 
 @app.route("/uploads/<path:filename>")
 def serve_upload(filename):
-    return send_from_directory(UPLOAD_DIR, filename, as_attachment=False)
+    # Determine MIME type based on file extension for proper audio playback
+    mime_types = {
+        '.webm': 'audio/webm',
+        '.mp4': 'audio/mp4',
+        '.m4a': 'audio/mp4',
+        '.aac': 'audio/aac',
+        '.mp3': 'audio/mpeg',
+        '.ogg': 'audio/ogg',
+        '.wav': 'audio/wav',
+        '.opus': 'audio/opus'
+    }
+    
+    file_ext = Path(filename).suffix.lower()
+    mimetype = mime_types.get(file_ext, 'audio/webm')  # Default to webm
+    
+    return send_from_directory(UPLOAD_DIR, filename, as_attachment=False, mimetype=mimetype)
 
 @socketio.on("connect")
 def on_connect():

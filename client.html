@@ -886,11 +886,46 @@
         content += `<div class="message-text">${escapeHtml(d.text)}</div>`;
       }
       if (d.audioUrl) {
-        content += `<div class="audio-player"><audio controls src="${d.audioUrl}"></audio></div>`;
+        content += `<div class="audio-player"><audio controls playsinline preload="auto" src="${d.audioUrl}"></audio></div>`;
       }
       msgDiv.innerHTML = content;
       div.appendChild(msgDiv);
       div.scrollTop = div.scrollHeight;
+      
+      // iOS Safari: Ensure audio can play by handling play errors
+      if (d.audioUrl) {
+        const audioElement = msgDiv.querySelector('audio');
+        if (audioElement) {
+          audioElement.addEventListener('play', () => {
+            // Audio started playing successfully
+            console.log("✅ Audio playback started");
+          });
+          audioElement.addEventListener('error', (e) => {
+            console.error("❌ Audio playback error:", e);
+            const errorMsg = audioElement.error;
+            if (errorMsg) {
+              let errorText = "Audio playback error: ";
+              switch(errorMsg.code) {
+                case errorMsg.MEDIA_ERR_ABORTED:
+                  errorText += "Playback aborted";
+                  break;
+                case errorMsg.MEDIA_ERR_NETWORK:
+                  errorText += "Network error";
+                  break;
+                case errorMsg.MEDIA_ERR_DECODE:
+                  errorText += "Decode error - format may not be supported";
+                  break;
+                case errorMsg.MEDIA_ERR_SRC_NOT_SUPPORTED:
+                  errorText += "Audio format not supported";
+                  break;
+                default:
+                  errorText += "Unknown error";
+              }
+              showNotification("<i class='fas fa-exclamation-triangle'></i> " + errorText);
+            }
+          });
+        }
+      }
     });
 
     function escapeHtml(text) {
@@ -928,8 +963,10 @@
     });
 
     socket.on("call_accepted", (data) => {
-      // Only update if we're the one who accepted (not for room call notifications)
-      if (isInCall) {
+      // Update UI when call is accepted (for both caller and callee)
+      // If we're showing the outgoing call screen, we're the caller
+      const callScreen = document.getElementById("callScreen");
+      if (!callScreen.classList.contains("hidden")) {
         document.getElementById("callStatus").textContent = "Connected";
         document.getElementById("callTimer").classList.remove("hidden");
         document.getElementById("callAvatar").classList.remove("call-ringing");
@@ -937,6 +974,13 @@
         
         // Show call controls (mute, end, speaker) - remove accept/reject buttons
         showCallControls();
+        
+        // Set call state for caller
+        isInCall = true;
+        roomInCall = true;
+        document.getElementById("callBtnHeader").classList.add("hidden");
+        document.getElementById("hangupBtnHeader").classList.remove("hidden");
+        updateCallStateUI();
       }
     });
 
@@ -1195,6 +1239,26 @@
       if (pc) {
         await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
         showNotification("<i class='fas fa-check-circle'></i> Call connected!");
+        
+        // Update caller's UI when answer is received
+        const callScreen = document.getElementById("callScreen");
+        if (!callScreen.classList.contains("hidden")) {
+          // We're the caller - update UI to show connected state
+          document.getElementById("callStatus").textContent = "Connected";
+          document.getElementById("callTimer").classList.remove("hidden");
+          document.getElementById("callAvatar").classList.remove("call-ringing");
+          startCallTimer();
+          
+          // Show call controls (mute, end, speaker)
+          showCallControls();
+          
+          // Set call state
+          isInCall = true;
+          roomInCall = true;
+          document.getElementById("callBtnHeader").classList.add("hidden");
+          document.getElementById("hangupBtnHeader").classList.remove("hidden");
+          updateCallStateUI();
+        }
       }
     });
 
@@ -1273,11 +1337,27 @@
         console.log("⏹️ Stopping recording...");
         recorder.stop();
         recorder.onstop = async () => {
-          const blob = new Blob(recordedChunks, { type: "audio/webm" });
-          console.log("📤 Uploading audio... Size:", blob.size, "bytes");
+          if (recordedChunks.length === 0) {
+            console.warn("⚠️ No audio data recorded");
+            alert("No audio was recorded. Please try again.");
+            isRecording = false;
+            document.getElementById("startRec").classList.remove("recording");
+            document.getElementById("startRec").innerHTML = "<i class='fas fa-microphone'></i>";
+            document.getElementById("startRec").title = "Record Audio";
+            return;
+          }
+          
+          // Determine MIME type from recorder or default to webm
+          const mimeType = recorder.mimeType || "audio/webm";
+          const extension = mimeType.includes('mp4') ? 'mp4' : 
+                          mimeType.includes('aac') ? 'aac' : 
+                          mimeType.includes('mpeg') ? 'mp3' : 'webm';
+          
+          const blob = new Blob(recordedChunks, { type: mimeType });
+          console.log("📤 Uploading audio... Size:", blob.size, "bytes, Type:", mimeType);
           
           const fd = new FormData();
-          fd.append("audio", blob, "voice.webm");
+          fd.append("audio", blob, `voice.${extension}`);
           
           try {
             const res = await fetch(window.location.origin + "/upload/audio", { 
@@ -1324,9 +1404,52 @@
         try {
           console.log("🎤 Starting audio recording...");
           const s = await navigator.mediaDevices.getUserMedia({ audio: true });
-          recorder = new MediaRecorder(s);
+          
+          // Check for iOS and use compatible MIME type
+          const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
+                       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          
+          let mimeType = 'audio/webm';
+          if (isIOS) {
+            // iOS Safari supports these MIME types
+            if (MediaRecorder.isTypeSupported('audio/mp4')) {
+              mimeType = 'audio/mp4';
+            } else if (MediaRecorder.isTypeSupported('audio/aac')) {
+              mimeType = 'audio/aac';
+            } else if (MediaRecorder.isTypeSupported('audio/mpeg')) {
+              mimeType = 'audio/mpeg';
+            }
+          }
+          
+          // Try to create MediaRecorder with preferred MIME type, fallback to default
+          try {
+            if (mimeType && MediaRecorder.isTypeSupported(mimeType)) {
+              recorder = new MediaRecorder(s, { mimeType: mimeType });
+            } else {
+              recorder = new MediaRecorder(s);
+            }
+          } catch (e) {
+            console.warn("Failed to create MediaRecorder with preferred type, using default:", e);
+            recorder = new MediaRecorder(s);
+          }
+          
           recordedChunks = [];
-          recorder.ondataavailable = e => recordedChunks.push(e.data);
+          recorder.ondataavailable = e => {
+            if (e.data && e.data.size > 0) {
+              recordedChunks.push(e.data);
+            }
+          };
+          
+          // Handle errors during recording
+          recorder.onerror = (e) => {
+            console.error("❌ Recording error:", e);
+            alert("Recording error occurred. Please try again.");
+            isRecording = false;
+            document.getElementById("startRec").classList.remove("recording");
+            document.getElementById("startRec").innerHTML = "<i class='fas fa-microphone'></i>";
+            document.getElementById("startRec").title = "Record Audio";
+          };
+          
           recorder.start();
           
           isRecording = true;
@@ -1336,7 +1459,15 @@
           showNotification("<i class='fas fa-circle' style='color:#f56565'></i> Recording audio...");
         } catch(err) {
           console.error("❌ Microphone error:", err);
-          alert("Could not access microphone: " + err.message);
+          let errorMsg = "Could not access microphone: " + err.message;
+          if (err.name === 'NotAllowedError') {
+            errorMsg = "Microphone permission denied. Please allow microphone access in your browser settings.";
+          } else if (err.name === 'NotFoundError') {
+            errorMsg = "No microphone found. Please connect a microphone and try again.";
+          } else if (err.name === 'NotSupportedError') {
+            errorMsg = "Audio recording is not supported on this device/browser.";
+          }
+          alert(errorMsg);
         }
       }
     };
@@ -1362,8 +1493,29 @@
         console.log("🔊 Received remote audio track");
         const aud = document.createElement("audio");
         aud.autoplay = true;
+        aud.playsInline = true; // iOS Safari requirement
+        aud.setAttribute("playsinline", "true"); // iOS Safari requirement
         aud.srcObject = e.streams[0];
         document.body.appendChild(aud);
+        
+        // iOS Safari requires user interaction, so try to play and handle errors
+        const playPromise = aud.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(error => {
+            console.warn("Audio autoplay failed, user interaction required:", error);
+            // Show notification that user needs to interact
+            showNotification("<i class='fas fa-exclamation-triangle'></i> Tap to enable audio");
+            // Try to play on next user interaction
+            const enableAudio = () => {
+              aud.play().catch(e => console.warn("Audio play failed:", e));
+              document.removeEventListener("click", enableAudio);
+              document.removeEventListener("touchstart", enableAudio);
+            };
+            document.addEventListener("click", enableAudio, { once: true });
+            document.addEventListener("touchstart", enableAudio, { once: true });
+          });
+        }
+        
         showNotification("<i class='fas fa-volume-up'></i> Audio stream connected");
       };
 
