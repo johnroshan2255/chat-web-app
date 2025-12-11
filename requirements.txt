@@ -1,2 +1,4 @@
-flask
-gunicorn
+fastapi
+uvicorn[standard]
+python-socketio[asyncio]
+python-multipart

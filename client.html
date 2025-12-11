@@ -396,6 +396,184 @@
       padding: 60px 20px 40px;
       color: #e9edef;
     }
+    .call-video-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+    }
+    /* 1-to-1 call layout - full screen remote video */
+    .call-video-container:not(.room-call) {
+      flex-direction: column;
+    }
+    .remote-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+    }
+    /* Room call - grid layout */
+    .call-video-container.room-call {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 2px;
+      padding: 2px;
+      background: #000;
+    }
+    .call-video-container.room-call .remote-video-item {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #202c33;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .call-video-container.room-call .remote-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .call-video-container.room-call .remote-video-label {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      z-index: 5;
+    }
+    /* Local video for 1-to-1 calls */
+    .local-video {
+      position: absolute;
+      bottom: 100px;
+      right: 16px;
+      width: 120px;
+      height: 160px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #202c33;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      z-index: 10;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+    /* Local video for room calls - in grid */
+    .call-video-container.room-call .local-video-item {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #202c33;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 2px solid #00a884;
+    }
+    .call-video-container.room-call .local-video-item .local-video {
+      position: static;
+      width: 100%;
+      height: 100%;
+      border: none;
+      box-shadow: none;
+      border-radius: 4px;
+    }
+    .call-video-container.room-call .local-video-item .local-video-label {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(0, 168, 132, 0.8);
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      z-index: 5;
+    }
+    .call-screen.has-video {
+      padding: 0;
+    }
+    .call-screen.has-video .call-info {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 12px 20px;
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      text-align: center;
+      min-width: 200px;
+    }
+    .call-screen.has-video .call-avatar {
+      display: none;
+    }
+    .call-screen.has-video .call-name {
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+    .call-screen.has-video .call-status {
+      font-size: 13px;
+    }
+    .call-screen.has-video .call-timer {
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    .call-screen.has-video .call-actions {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      margin-bottom: 0;
+    }
+    @media (max-width: 600px) {
+      .local-video {
+        width: 100px;
+        height: 133px;
+        bottom: 90px;
+        right: 12px;
+      }
+      .call-screen.has-video .call-info {
+        top: 15px;
+        padding: 10px 16px;
+        min-width: 180px;
+      }
+      .call-screen.has-video .call-name {
+        font-size: 16px;
+      }
+      .call-screen.has-video .call-status {
+        font-size: 12px;
+      }
+      .call-screen.has-video .call-actions {
+        bottom: 20px;
+        gap: 30px;
+      }
+      .call-btn {
+        width: 56px;
+        height: 56px;
+        font-size: 20px;
+      }
+      /* Room call grid on mobile */
+      .call-video-container.room-call {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(2, 1fr);
+        gap: 1px;
+        padding: 1px;
+      }
+      .call-video-container.room-call .remote-video-label,
+      .call-video-container.room-call .local-video-label {
+        font-size: 10px;
+        padding: 2px 6px;
+        bottom: 4px;
+        left: 4px;
+      }
+    }
     .call-screen.hidden {
       display: none;
     }
@@ -606,6 +784,7 @@
       </div>
       <div class="header-actions">
         <button class="header-btn hidden" id="callBtnHeader" title="Call"><i class="fas fa-phone"></i></button>
+        <button class="header-btn hidden" id="videoCallBtnHeader" title="Video Call"><i class="fas fa-video"></i></button>
         <button class="header-btn hidden" id="hangupBtnHeader" title="Hang up"><i class="fas fa-phone-slash"></i></button>
       </div>
     </div>
@@ -683,6 +862,11 @@
     let roomMembers = [];
     let isInCall = false;
     let roomInCall = false;
+    let isVideoCall = false;
+    let isRoomVideoCall = false;
+    let localVideoElement = null;
+    let remoteVideoElement = null;
+    let remoteVideoStreams = new Map(); // Track multiple remote streams for room calls
 
     const memberIcons = [
       "fa-user", "fa-user-tie", "fa-user-graduate", "fa-user-ninja", 
@@ -787,8 +971,9 @@
       document.getElementById("membersSection").classList.remove("hidden");
       document.getElementById("currentRoomName").textContent = roomName;
       document.getElementById("status").textContent = "👤 " + username + " | 🏠 " + roomName;
-      // Show call button in header
+      // Show call buttons in header
       document.getElementById("callBtnHeader").classList.remove("hidden");
+      document.getElementById("videoCallBtnHeader").classList.remove("hidden");
       document.getElementById("hangupBtnHeader").classList.add("hidden");
       // Show audio button
       document.getElementById("startRec").classList.remove("hidden");
@@ -802,6 +987,9 @@
       roomMembers = [];
       isInCall = false;
       roomInCall = false;
+      isVideoCall = false;
+      isRoomVideoCall = false;
+      remoteVideoStreams.clear();
       document.getElementById("loginSection").classList.remove("hidden");
       document.getElementById("roomInfo").classList.add("hidden");
       document.getElementById("membersSection").classList.add("hidden");
@@ -809,6 +997,7 @@
       document.getElementById("chatSection").classList.add("hidden");
       document.getElementById("inputSection").classList.add("hidden");
       document.getElementById("callBtnHeader").classList.add("hidden");
+      document.getElementById("videoCallBtnHeader").classList.add("hidden");
       document.getElementById("hangupBtnHeader").classList.add("hidden");
       document.getElementById("startRec").classList.add("hidden");
       document.getElementById("username").value = "";
@@ -851,26 +1040,33 @@
 
     function updateCallStateUI() {
       const callBtn = document.getElementById("callBtnHeader");
+      const videoCallBtn = document.getElementById("videoCallBtnHeader");
       const startRec = document.getElementById("startRec");
       const hasEnoughUsers = roomMembers.length >= 2;
       
       if (!hasEnoughUsers) {
         // Not enough users, disable buttons
         if (callBtn) callBtn.disabled = true;
+        if (videoCallBtn) videoCallBtn.disabled = true;
         if (startRec) startRec.disabled = true;
         if (callBtn) callBtn.title = "At least 2 users required";
+        if (videoCallBtn) videoCallBtn.title = "At least 2 users required";
         if (startRec) startRec.title = "At least 2 users required";
       } else if (roomInCall && !isInCall) {
         // Someone else is in a call, disable buttons
         if (callBtn) callBtn.disabled = true;
+        if (videoCallBtn) videoCallBtn.disabled = true;
         if (startRec) startRec.disabled = true;
         if (callBtn) callBtn.title = "Room is in a call";
+        if (videoCallBtn) videoCallBtn.title = "Room is in a call";
         if (startRec) startRec.title = "Room is in a call";
       } else {
         // No call or user is in call, enable buttons
         if (callBtn) callBtn.disabled = false;
+        if (videoCallBtn) videoCallBtn.disabled = false;
         if (startRec) startRec.disabled = false;
         if (callBtn) callBtn.title = "";
+        if (videoCallBtn) videoCallBtn.title = "";
         if (startRec) startRec.title = "";
       }
     }
@@ -936,10 +1132,11 @@
 
     // WebRTC Signaling
     socket.on("incoming_call", async (data) => {
-      console.log("📞 Incoming call from:", data.caller);
+      console.log("📞 Incoming call from:", data.caller, data.isVideo ? "(video)" : "(audio)");
       
       // Store incoming call data
       incomingCallData = data;
+      isVideoCall = data.isVideo || false;
       
       // Stop recording if active
       if (recorder && recorder.state !== "inactive") {
@@ -954,12 +1151,12 @@
       }
       
       // Show incoming call screen
-      showIncomingCallScreen(data.caller, data.to);
+      showIncomingCallScreen(data.caller, data.to, data.isVideo);
     });
 
     socket.on("call_ringing", (data) => {
       // Show outgoing call screen
-      showOutgoingCallScreen(data.to);
+      showOutgoingCallScreen(data.to, isVideoCall);
     });
 
     socket.on("call_accepted", (data) => {
@@ -979,6 +1176,7 @@
         isInCall = true;
         roomInCall = true;
         document.getElementById("callBtnHeader").classList.add("hidden");
+        document.getElementById("videoCallBtnHeader").classList.add("hidden");
         document.getElementById("hangupBtnHeader").classList.remove("hidden");
         updateCallStateUI();
       }
@@ -1013,7 +1211,7 @@
       showNotification("<i class='fas fa-clock'></i> " + data.msg);
     });
 
-    function showIncomingCallScreen(caller, to) {
+    function showIncomingCallScreen(caller, to, isVideo = false) {
       // Don't show accept/reject if already in call
       if (isInCall) {
         return;
@@ -1027,14 +1225,14 @@
       const callTimer = document.getElementById("callTimer");
       
       callName.textContent = caller;
-      callStatus.textContent = to === "room" ? "Room call" : "Incoming call";
+      callStatus.textContent = to === "room" ? (isVideo ? "Room video call" : "Room call") : (isVideo ? "Incoming video call" : "Incoming call");
       callTimer.classList.add("hidden");
-      callAvatar.innerHTML = "<i class='fas fa-user'></i>";
+      callAvatar.innerHTML = isVideo ? "<i class='fas fa-video'></i>" : "<i class='fas fa-user'></i>";
       callAvatar.classList.add("call-ringing");
       
       callActions.innerHTML = `
         <button class="call-btn call-btn-accept" id="btnAcceptCall" title="Accept">
-          <i class="fas fa-phone"></i>
+          <i class="fas ${isVideo ? 'fa-video' : 'fa-phone'}"></i>
         </button>
         <button class="call-btn call-btn-reject" id="btnRejectCall" title="Reject">
           <i class="fas fa-phone-slash"></i>
@@ -1055,7 +1253,7 @@
       };
     }
 
-    function showOutgoingCallScreen(to) {
+    function showOutgoingCallScreen(to, isVideo = false) {
       const callScreen = document.getElementById("callScreen");
       const callName = document.getElementById("callName");
       const callStatus = document.getElementById("callStatus");
@@ -1063,10 +1261,10 @@
       const callAvatar = document.getElementById("callAvatar");
       const callTimer = document.getElementById("callTimer");
       
-      callName.textContent = to === "room" ? "Room Call" : to;
-      callStatus.textContent = "Calling...";
+      callName.textContent = to === "room" ? (isVideo ? "Room Video Call" : "Room Call") : to;
+      callStatus.textContent = isVideo ? "Calling (video)..." : "Calling...";
       callTimer.classList.add("hidden");
-      callAvatar.innerHTML = "<i class='fas fa-user'></i>";
+      callAvatar.innerHTML = isVideo ? "<i class='fas fa-video'></i>" : "<i class='fas fa-user'></i>";
       callAvatar.classList.add("call-ringing");
       
       callActions.innerHTML = `
@@ -1077,9 +1275,36 @@
       
       callScreen.classList.remove("hidden");
       
-      document.getElementById("btnEndCall").onclick = () => {
+      document.getElementById("btnEndCall").onclick = async () => {
+        const wasVideoCall = isVideoCall;
         socket.emit("webrtc-hangup");
         hideCallScreen();
+        if (pc) {
+          pc.close();
+          pc = null;
+        }
+        if (localStream) {
+          localStream.getTracks().forEach(t => t.stop());
+          localStream = null;
+        }
+        
+        // Check camera and microphone availability after ending call
+        try {
+          if (wasVideoCall) {
+            console.log("🔍 Checking camera and microphone availability after call...");
+            const testStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+            testStream.getTracks().forEach(track => track.stop());
+            console.log("✅ Camera and microphone are still available");
+          } else {
+            console.log("🔍 Checking microphone availability after call...");
+            const testStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            testStream.getTracks().forEach(track => track.stop());
+            console.log("✅ Microphone is still available");
+          }
+        } catch(err) {
+          console.warn("⚠️ Media check after call ended:", err);
+          // Don't show alert, just log - user can try again
+        }
       };
     }
 
@@ -1094,22 +1319,139 @@
         return;
       }
       
-      // Check microphone availability before accepting
+      // Check if this is a video call based on incoming call data
+      const isVideo = incomingCallData.isVideo || false;
+      isVideoCall = isVideo;
+      isRoomVideoCall = (to === "room" || !to); // Room call if "to" is "room" or empty
+      
+      // Check media availability before accepting
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        console.log("🔍 Checking media availability before accepting call...", isVideo ? "(video)" : "(audio)");
+        const mediaConstraints = isVideo 
+          ? { audio: true, video: true } 
+          : { audio: true };
+        const stream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
         // Release the stream immediately, we'll get it again in ensurePeerConnection
         stream.getTracks().forEach(track => track.stop());
+        console.log("✅ Media is available");
       } catch(err) {
-        alert("Microphone not available: " + err.message);
+        console.error("❌ Media check failed:", err);
+        let errorMsg = isVideo 
+          ? "Camera/microphone not available: " + err.message
+          : "Microphone not available: " + err.message;
+        if (err.name === 'NotAllowedError') {
+          errorMsg = isVideo 
+            ? "Camera/microphone permission denied. Please allow camera and microphone access in your browser settings."
+            : "Microphone permission denied. Please allow microphone access in your browser settings.";
+        } else if (err.name === 'NotFoundError') {
+          errorMsg = isVideo 
+            ? "No camera or microphone found. Please connect a camera and microphone and try again."
+            : "No microphone found. Please connect a microphone and try again.";
+        } else if (err.name === 'NotReadableError') {
+          errorMsg = isVideo 
+            ? "Camera or microphone is being used by another application. Please close other applications and try again."
+            : "Microphone is being used by another application. Please close other applications and try again.";
+        }
+        alert("❌ " + errorMsg);
         return;
       }
       
       try {
-        await ensurePeerConnection();
+        // Force a new peer connection when accepting a call
+        // This will get the local stream and add tracks
+        await ensurePeerConnection(isVideo, true);
+        
+        // Verify local stream exists and has tracks
+        if (!localStream) {
+          throw new Error("Failed to get local media stream");
+        }
+        
+        const videoTracks = localStream.getVideoTracks();
+        const audioTracks = localStream.getAudioTracks();
+        if (isVideo && (!videoTracks.length || !audioTracks.length)) {
+          throw new Error("Failed to get video/audio tracks");
+        } else if (!isVideo && !audioTracks.length) {
+          throw new Error("Failed to get audio tracks");
+        }
+        
+        console.log("✅ Local stream ready:", {
+          video: videoTracks.length,
+          audio: audioTracks.length
+        });
+        
         await pc.setRemoteDescription(new RTCSessionDescription(incomingCallData.sdp));
+        
+        // Verify local stream has required tracks
+        if (isVideo && (!localStream || !localStream.getVideoTracks().length || !localStream.getAudioTracks().length)) {
+          throw new Error("Video/audio tracks not available");
+        }
+        
+        // Create answer with video constraints if it's a video call
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
         socket.emit("webrtc-answer", { to: caller || "", sdp: pc.localDescription });
+        
+        // If video call, ensure video container is set up
+        // Note: ensurePeerConnection should have already set up the video container and local video
+        // But we'll ensure it's properly configured here
+        if (isVideo) {
+          const callScreen = document.getElementById("callScreen");
+          callScreen.classList.add("has-video");
+          
+          // Create video container if it doesn't exist
+          let videoContainer = callScreen.querySelector(".call-video-container");
+          if (!videoContainer) {
+            videoContainer = document.createElement("div");
+            videoContainer.className = "call-video-container";
+            if (isRoomVideoCall) {
+              videoContainer.classList.add("room-call");
+            }
+            const callInfo = callScreen.querySelector(".call-info");
+            callScreen.insertBefore(videoContainer, callInfo);
+          } else {
+            // Update room-call class if needed
+            if (isRoomVideoCall) {
+              videoContainer.classList.add("room-call");
+            } else {
+              videoContainer.classList.remove("room-call");
+            }
+          }
+          
+          // Ensure local video is displayed (it should be from ensurePeerConnection, but verify)
+          if (localStream && !localVideoElement) {
+            console.log("⚠️ Local video element missing, creating it...");
+            // This should have been created in ensurePeerConnection, but create it here as fallback
+            if (isRoomVideoCall) {
+              const localVideoItem = document.createElement("div");
+              localVideoItem.className = "local-video-item";
+              
+              localVideoElement = document.createElement("video");
+              localVideoElement.className = "local-video";
+              localVideoElement.autoplay = true;
+              localVideoElement.playsInline = true;
+              localVideoElement.setAttribute("playsinline", "true");
+              localVideoElement.muted = true;
+              
+              const label = document.createElement("div");
+              label.className = "local-video-label";
+              label.textContent = username || "You";
+              
+              localVideoItem.appendChild(localVideoElement);
+              localVideoItem.appendChild(label);
+              videoContainer.appendChild(localVideoItem);
+            } else {
+              localVideoElement = document.createElement("video");
+              localVideoElement.className = "local-video";
+              localVideoElement.autoplay = true;
+              localVideoElement.playsInline = true;
+              localVideoElement.setAttribute("playsinline", "true");
+              localVideoElement.muted = true;
+              callScreen.appendChild(localVideoElement);
+            }
+            localVideoElement.srcObject = localStream;
+            localVideoElement.play().catch(err => console.warn("Local video play failed:", err));
+          }
+        }
         
         document.getElementById("callStatus").textContent = "Connected";
         document.getElementById("callTimer").classList.remove("hidden");
@@ -1122,6 +1464,7 @@
         isInCall = true;
         roomInCall = true;
         document.getElementById("callBtnHeader").classList.add("hidden");
+        document.getElementById("videoCallBtnHeader").classList.add("hidden");
         document.getElementById("hangupBtnHeader").classList.remove("hidden");
         updateCallStateUI();
         
@@ -1135,10 +1478,16 @@
 
     function showCallControls() {
       const callActions = document.getElementById("callActions");
+      const videoToggleBtn = isVideoCall ? `
+        <button class="call-btn call-btn-mute" id="btnToggleVideo" title="Turn off video">
+          <i class="fas fa-video"></i>
+        </button>
+      ` : '';
       callActions.innerHTML = `
         <button class="call-btn call-btn-mute" id="btnMute" title="Mute">
           <i class="fas fa-microphone"></i>
         </button>
+        ${videoToggleBtn}
         <button class="call-btn call-btn-end" id="btnEndCall" title="End Call">
           <i class="fas fa-phone-slash"></i>
         </button>
@@ -1168,8 +1517,38 @@
         }
       };
       
+      // Video toggle button (for video calls)
+      if (isVideoCall && document.getElementById("btnToggleVideo")) {
+        let isVideoEnabled = true;
+        document.getElementById("btnToggleVideo").onclick = () => {
+          isVideoEnabled = !isVideoEnabled;
+          const btn = document.getElementById("btnToggleVideo");
+          if (localStream) {
+            localStream.getVideoTracks().forEach(track => {
+              track.enabled = isVideoEnabled;
+            });
+          }
+          if (isVideoEnabled) {
+            btn.classList.remove("muted");
+            btn.innerHTML = "<i class='fas fa-video'></i>";
+            btn.title = "Turn off video";
+            if (localVideoElement) {
+              localVideoElement.style.display = "block";
+            }
+          } else {
+            btn.classList.add("muted");
+            btn.innerHTML = "<i class='fas fa-video-slash'></i>";
+            btn.title = "Turn on video";
+            if (localVideoElement) {
+              localVideoElement.style.display = "none";
+            }
+          }
+        };
+      }
+      
       // End call button
-      document.getElementById("btnEndCall").onclick = () => {
+      document.getElementById("btnEndCall").onclick = async () => {
+        const wasVideoCall = isVideoCall;
         socket.emit("webrtc-hangup");
         hideCallScreen();
         if (pc) {
@@ -1179,6 +1558,24 @@
         if (localStream) {
           localStream.getTracks().forEach(t => t.stop());
           localStream = null;
+        }
+        
+        // Check camera and microphone availability after ending call
+        try {
+          if (wasVideoCall) {
+            console.log("🔍 Checking camera and microphone availability after call...");
+            const testStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+            testStream.getTracks().forEach(track => track.stop());
+            console.log("✅ Camera and microphone are still available");
+          } else {
+            console.log("🔍 Checking microphone availability after call...");
+            const testStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            testStream.getTracks().forEach(track => track.stop());
+            console.log("✅ Microphone is still available");
+          }
+        } catch(err) {
+          console.warn("⚠️ Media check after call ended:", err);
+          // Don't show alert, just log - user can try again
         }
       };
       
@@ -1201,13 +1598,50 @@
     }
 
     function hideCallScreen() {
-      document.getElementById("callScreen").classList.add("hidden");
+      const callScreen = document.getElementById("callScreen");
+      callScreen.classList.add("hidden");
+      callScreen.classList.remove("has-video");
       document.getElementById("callTimer").classList.add("hidden");
       document.getElementById("callAvatar").classList.remove("call-ringing");
+      
+      // Clean up video elements
+      if (localVideoElement) {
+        localVideoElement.srcObject = null;
+        if (localVideoElement.parentNode) {
+          localVideoElement.parentNode.removeChild(localVideoElement);
+        }
+        localVideoElement = null;
+      }
+      if (remoteVideoElement) {
+        remoteVideoElement.srcObject = null;
+        if (remoteVideoElement.parentNode) {
+          remoteVideoElement.parentNode.removeChild(remoteVideoElement);
+        }
+        remoteVideoElement = null;
+      }
+      // Clean up multiple remote video streams for room calls
+      remoteVideoStreams.forEach((streamData, streamId) => {
+        if (streamData.video) {
+          streamData.video.srcObject = null;
+        }
+        if (streamData.element && streamData.element.parentNode) {
+          streamData.element.parentNode.removeChild(streamData.element);
+        }
+      });
+      remoteVideoStreams.clear();
+      
+      const videoContainer = callScreen.querySelector(".call-video-container");
+      if (videoContainer) {
+        videoContainer.remove();
+      }
+      
       stopCallTimer();
       isInCall = false;
       roomInCall = false;
+      isVideoCall = false;
+      isRoomVideoCall = false;
       document.getElementById("callBtnHeader").classList.remove("hidden");
+      document.getElementById("videoCallBtnHeader").classList.remove("hidden");
       document.getElementById("hangupBtnHeader").classList.add("hidden");
       updateCallStateUI();
     }
@@ -1243,6 +1677,30 @@
         // Update caller's UI when answer is received
         const callScreen = document.getElementById("callScreen");
         if (!callScreen.classList.contains("hidden")) {
+          // If video call, ensure video container is set up
+          if (isVideoCall) {
+            callScreen.classList.add("has-video");
+            
+            // Create video container if it doesn't exist
+            let videoContainer = callScreen.querySelector(".call-video-container");
+            if (!videoContainer) {
+              videoContainer = document.createElement("div");
+              videoContainer.className = "call-video-container";
+              if (isRoomVideoCall) {
+                videoContainer.classList.add("room-call");
+              }
+              const callInfo = callScreen.querySelector(".call-info");
+              callScreen.insertBefore(videoContainer, callInfo);
+            } else {
+              // Update room-call class if needed
+              if (isRoomVideoCall) {
+                videoContainer.classList.add("room-call");
+              } else {
+                videoContainer.classList.remove("room-call");
+              }
+            }
+          }
+          
           // We're the caller - update UI to show connected state
           document.getElementById("callStatus").textContent = "Connected";
           document.getElementById("callTimer").classList.remove("hidden");
@@ -1256,6 +1714,7 @@
           isInCall = true;
           roomInCall = true;
           document.getElementById("callBtnHeader").classList.add("hidden");
+          document.getElementById("videoCallBtnHeader").classList.add("hidden");
           document.getElementById("hangupBtnHeader").classList.remove("hidden");
           updateCallStateUI();
         }
@@ -1473,13 +1932,41 @@
     };
 
     // WebRTC Call Functions
-    async function ensurePeerConnection() {
-      if (pc) return;
-      console.log("🔗 Creating peer connection...");
+    async function ensurePeerConnection(enableVideo = false, forceNew = false) {
+      // If forcing new connection or if connection doesn't exist, create new one
+      if (pc && forceNew) {
+        // Close existing connection
+        console.log("🔗 Closing existing peer connection...");
+        pc.close();
+        pc = null;
+        // Also stop any existing local stream
+        if (localStream) {
+          localStream.getTracks().forEach(t => t.stop());
+          localStream = null;
+        }
+      }
       
-      pc = new RTCPeerConnection({
-        iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
-      });
+      if (!pc) {
+        console.log("🔗 Creating new peer connection...", enableVideo ? "(with video)" : "(audio only)");
+        pc = new RTCPeerConnection({
+          iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+        });
+      } else {
+        // Check if we already have the right tracks
+        const existingTracks = pc.getSenders().map(sender => sender.track).filter(t => t);
+        const hasVideoTrack = existingTracks.some(t => t.kind === "video");
+        const hasAudioTrack = existingTracks.some(t => t.kind === "audio");
+        
+        if (enableVideo && hasVideoTrack && hasAudioTrack) {
+          console.log("🔗 Peer connection already has video and audio tracks");
+          return;
+        } else if (!enableVideo && hasAudioTrack) {
+          console.log("🔗 Peer connection already has audio track");
+          return;
+        }
+        // If we get here, we need to add tracks
+        console.log("🔗 Peer connection exists but needs tracks, will add them...");
+      }
 
       pc.onicecandidate = (e) => {
         if (e.candidate) {
@@ -1490,44 +1977,282 @@
       };
 
       pc.ontrack = (e) => {
-        console.log("🔊 Received remote audio track");
-        const aud = document.createElement("audio");
-        aud.autoplay = true;
-        aud.playsInline = true; // iOS Safari requirement
-        aud.setAttribute("playsinline", "true"); // iOS Safari requirement
-        aud.srcObject = e.streams[0];
-        document.body.appendChild(aud);
+        console.log("🔊 Received remote track", e.track.kind, "from stream:", e.streams[0].id);
+        console.log("🔊 isVideoCall:", isVideoCall, "isRoomVideoCall:", isRoomVideoCall);
+        const stream = e.streams[0];
+        const streamId = stream.id;
         
-        // iOS Safari requires user interaction, so try to play and handle errors
-        const playPromise = aud.play();
-        if (playPromise !== undefined) {
-          playPromise.catch(error => {
-            console.warn("Audio autoplay failed, user interaction required:", error);
-            // Show notification that user needs to interact
-            showNotification("<i class='fas fa-exclamation-triangle'></i> Tap to enable audio");
-            // Try to play on next user interaction
-            const enableAudio = () => {
-              aud.play().catch(e => console.warn("Audio play failed:", e));
-              document.removeEventListener("click", enableAudio);
-              document.removeEventListener("touchstart", enableAudio);
-            };
-            document.addEventListener("click", enableAudio, { once: true });
-            document.addEventListener("touchstart", enableAudio, { once: true });
-          });
+        // Use isVideoCall instead of enableVideo parameter (which might be out of scope)
+        if (isVideoCall) {
+          // Video call - handle both video and audio tracks
+          const callScreen = document.getElementById("callScreen");
+          if (callScreen) {
+            // Ensure call screen is visible
+            callScreen.classList.remove("hidden");
+            callScreen.classList.add("has-video");
+            console.log("📹 Call screen set up for video, isRoomVideoCall:", isRoomVideoCall);
+            
+            // Create video container if it doesn't exist
+            let videoContainer = callScreen.querySelector(".call-video-container");
+            if (!videoContainer) {
+              videoContainer = document.createElement("div");
+              videoContainer.className = "call-video-container";
+              if (isRoomVideoCall) {
+                videoContainer.classList.add("room-call");
+              }
+              const callInfo = callScreen.querySelector(".call-info");
+              if (callInfo) {
+                callScreen.insertBefore(videoContainer, callInfo);
+              } else {
+                callScreen.appendChild(videoContainer);
+              }
+            }
+            
+            if (e.track.kind === "video") {
+              console.log("📹 Processing remote video track, isRoomVideoCall:", isRoomVideoCall);
+              if (isRoomVideoCall) {
+                // Room call - create grid layout with multiple video feeds
+                if (!remoteVideoStreams.has(streamId)) {
+                  console.log("📹 Creating new remote video item for room call");
+                  // Create new video item for this stream
+                  const videoItem = document.createElement("div");
+                  videoItem.className = "remote-video-item";
+                  videoItem.dataset.streamId = streamId;
+                  
+                  const video = document.createElement("video");
+                  video.className = "remote-video";
+                  video.autoplay = true;
+                  video.playsInline = true;
+                  video.setAttribute("playsinline", "true");
+                  video.muted = false;
+                  
+                  const label = document.createElement("div");
+                  label.className = "remote-video-label";
+                  label.textContent = "User"; // We can update this with actual username if available
+                  
+                  videoItem.appendChild(video);
+                  videoItem.appendChild(label);
+                  videoContainer.appendChild(videoItem);
+                  
+                  remoteVideoStreams.set(streamId, { element: videoItem, video: video });
+                  console.log("✅ Remote video item created for room call, stream:", streamId, "container:", videoContainer);
+                }
+                
+                // Update the video stream
+                const streamData = remoteVideoStreams.get(streamId);
+                if (streamData) {
+                  streamData.video.srcObject = stream;
+                  
+                  streamData.video.onloadedmetadata = () => {
+                    console.log("✅ Remote video metadata loaded for stream:", streamId);
+                    streamData.video.play().catch(err => {
+                      console.warn("Remote video play failed:", err);
+                    });
+                  };
+                  
+                  const playPromise = streamData.video.play();
+                  if (playPromise !== undefined) {
+                    playPromise.then(() => {
+                      console.log("✅ Remote video playing for stream:", streamId);
+                    }).catch(err => {
+                      console.warn("Remote video play failed, will retry:", err);
+                      const retryPlay = () => {
+                        streamData.video.play().catch(e => console.warn("Retry play failed:", e));
+                        document.removeEventListener("click", retryPlay);
+                        document.removeEventListener("touchstart", retryPlay);
+                      };
+                      document.addEventListener("click", retryPlay, { once: true });
+                      document.addEventListener("touchstart", retryPlay, { once: true });
+                    });
+                  }
+                }
+              } else {
+                // 1-to-1 call - single full screen remote video
+                console.log("📹 Processing 1-to-1 remote video track");
+                if (!remoteVideoElement) {
+                  console.log("📹 Creating remote video element for 1-to-1 call");
+                  remoteVideoElement = document.createElement("video");
+                  remoteVideoElement.className = "remote-video";
+                  remoteVideoElement.autoplay = true;
+                  remoteVideoElement.playsInline = true;
+                  remoteVideoElement.setAttribute("playsinline", "true");
+                  remoteVideoElement.muted = false;
+                  videoContainer.appendChild(remoteVideoElement);
+                  console.log("✅ Remote video element created for 1-to-1 call, container:", videoContainer);
+                }
+                
+                console.log("📹 Setting remote video srcObject, stream:", stream, "hasVideoTracks:", stream.getVideoTracks().length);
+                remoteVideoElement.srcObject = stream;
+                
+                remoteVideoElement.onloadedmetadata = () => {
+                  console.log("✅ Remote video metadata loaded");
+                  remoteVideoElement.play().catch(err => {
+                    console.warn("Remote video play failed:", err);
+                  });
+                };
+                
+                const playPromise = remoteVideoElement.play();
+                if (playPromise !== undefined) {
+                  playPromise.then(() => {
+                    console.log("✅ Remote video playing");
+                  }).catch(err => {
+                    console.warn("Remote video play failed, will retry:", err);
+                    const retryPlay = () => {
+                      remoteVideoElement.play().catch(e => console.warn("Retry play failed:", e));
+                      document.removeEventListener("click", retryPlay);
+                      document.removeEventListener("touchstart", retryPlay);
+                    };
+                    document.addEventListener("click", retryPlay, { once: true });
+                    document.addEventListener("touchstart", retryPlay, { once: true });
+                  });
+                }
+              }
+              
+              console.log("✅ Remote video track added and displayed");
+              showNotification("<i class='fas fa-video'></i> Video stream connected");
+            } else if (e.track.kind === "audio") {
+              // For video calls, audio is handled by the video element
+              console.log("✅ Remote audio track added");
+              showNotification("<i class='fas fa-volume-up'></i> Audio stream connected");
+            }
+          }
+        } else {
+          // Audio-only call
+          if (e.track.kind === "audio") {
+            const aud = document.createElement("audio");
+            aud.autoplay = true;
+            aud.playsInline = true;
+            aud.setAttribute("playsinline", "true");
+            aud.srcObject = stream;
+            document.body.appendChild(aud);
+            
+            // iOS Safari requires user interaction, so try to play and handle errors
+            const playPromise = aud.play();
+            if (playPromise !== undefined) {
+              playPromise.catch(error => {
+                console.warn("Audio autoplay failed, user interaction required:", error);
+                showNotification("<i class='fas fa-exclamation-triangle'></i> Tap to enable audio");
+                const enableAudio = () => {
+                  aud.play().catch(e => console.warn("Audio play failed:", e));
+                  document.removeEventListener("click", enableAudio);
+                  document.removeEventListener("touchstart", enableAudio);
+                };
+                document.addEventListener("click", enableAudio, { once: true });
+                document.addEventListener("touchstart", enableAudio, { once: true });
+              });
+            }
+            showNotification("<i class='fas fa-volume-up'></i> Audio stream connected");
+          }
         }
-        
-        showNotification("<i class='fas fa-volume-up'></i> Audio stream connected");
       };
 
       try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        // Check if we need to get a new stream or if existing one is sufficient
+        const needsVideo = enableVideo && (!localStream || !localStream.getVideoTracks().length);
+        const needsAudio = !localStream || !localStream.getAudioTracks().length;
+        
+        if (needsVideo || needsAudio) {
+          // Get new stream with required constraints
+          const mediaConstraints = enableVideo 
+            ? { audio: true, video: true } 
+            : { audio: true };
+          
+          // Stop old stream if it exists
+          if (localStream) {
+            localStream.getTracks().forEach(t => t.stop());
+          }
+          
+          localStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
+          console.log("✅ Got new local stream");
+        }
+        
+        // Add tracks to peer connection (check if already added)
+        const existingSenders = pc.getSenders();
+        const existingTrackIds = new Set(existingSenders.map(s => s.track ? s.track.id : null).filter(id => id));
+        
         localStream.getTracks().forEach(t => {
-          console.log("➕ Adding local audio track");
-          pc.addTrack(t, localStream);
+          if (!existingTrackIds.has(t.id)) {
+            console.log("➕ Adding local track:", t.kind, t.id);
+            pc.addTrack(t, localStream);
+          } else {
+            console.log("⏭️ Track already added:", t.kind, t.id);
+          }
         });
+        
+        // If video call, display local video immediately
+        if (enableVideo) {
+          const callScreen = document.getElementById("callScreen");
+          callScreen.classList.add("has-video");
+          
+          // Create video container if it doesn't exist
+          let videoContainer = callScreen.querySelector(".call-video-container");
+          if (!videoContainer) {
+            videoContainer = document.createElement("div");
+            videoContainer.className = "call-video-container";
+            if (isRoomVideoCall) {
+              videoContainer.classList.add("room-call");
+            }
+            const callInfo = callScreen.querySelector(".call-info");
+            callScreen.insertBefore(videoContainer, callInfo);
+          }
+          
+          // Create local video element
+          if (!localVideoElement) {
+            if (isRoomVideoCall) {
+              // Room call - local video in grid
+              const localVideoItem = document.createElement("div");
+              localVideoItem.className = "local-video-item";
+              
+              localVideoElement = document.createElement("video");
+              localVideoElement.className = "local-video";
+              localVideoElement.autoplay = true;
+              localVideoElement.playsInline = true;
+              localVideoElement.setAttribute("playsinline", "true");
+              localVideoElement.muted = true;
+              
+              const label = document.createElement("div");
+              label.className = "local-video-label";
+              label.textContent = username || "You";
+              
+              localVideoItem.appendChild(localVideoElement);
+              localVideoItem.appendChild(label);
+              videoContainer.appendChild(localVideoItem);
+            } else {
+              // 1-to-1 call - local video in corner
+              localVideoElement = document.createElement("video");
+              localVideoElement.className = "local-video";
+              localVideoElement.autoplay = true;
+              localVideoElement.playsInline = true;
+              localVideoElement.setAttribute("playsinline", "true");
+              localVideoElement.muted = true;
+              callScreen.appendChild(localVideoElement); // Append to callScreen, not container
+            }
+          }
+          localVideoElement.srcObject = localStream;
+          
+          // Add event listener to ensure video plays when metadata is loaded
+          localVideoElement.onloadedmetadata = () => {
+            console.log("✅ Local video metadata loaded");
+            localVideoElement.play().catch(err => {
+              console.warn("Local video play failed:", err);
+            });
+          };
+          
+          // Ensure video plays immediately
+          localVideoElement.play().then(() => {
+            console.log("✅ Local video playing");
+          }).catch(err => {
+            console.warn("Local video play failed:", err);
+          });
+          
+          console.log("✅ Local video displayed");
+        }
       } catch(err) {
-        console.error("❌ Microphone error:", err);
-        alert("❌ Could not access microphone: " + err.message);
+        console.error("❌ Media error:", err);
+        const errorMsg = enableVideo 
+          ? "Could not access camera/microphone: " + err.message
+          : "Could not access microphone: " + err.message;
+        alert("❌ " + errorMsg);
         throw err;
       }
     }
@@ -1542,6 +2267,29 @@
         alert("⚠️ Room is in a call. Please wait for the call to end.");
         return;
       }
+      
+      // Check microphone availability before starting
+      try {
+        console.log("🔍 Checking microphone availability...");
+        const testStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        // Release the test stream immediately, we'll get it again in ensurePeerConnection
+        testStream.getTracks().forEach(track => track.stop());
+        console.log("✅ Microphone is available");
+      } catch(err) {
+        console.error("❌ Microphone check failed:", err);
+        let errorMsg = "Microphone not available: " + err.message;
+        if (err.name === 'NotAllowedError') {
+          errorMsg = "Microphone permission denied. Please allow microphone access in your browser settings.";
+        } else if (err.name === 'NotFoundError') {
+          errorMsg = "No microphone found. Please connect a microphone and try again.";
+        } else if (err.name === 'NotReadableError') {
+          errorMsg = "Microphone is being used by another application. Please close other applications and try again.";
+        }
+        alert("❌ " + errorMsg);
+        return;
+      }
+      
+      isVideoCall = false;
       
       // Stop recording if active
       if (recorder && recorder.state !== "inactive") {
@@ -1560,10 +2308,11 @@
       
       console.log("📞 Calling:", to || "room");
       try {
-        await ensurePeerConnection();
+        // Force a new peer connection when starting a call
+        await ensurePeerConnection(false, true);
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
-        socket.emit("webrtc-offer", { to: to || "", sdp: pc.localDescription });
+        socket.emit("webrtc-offer", { to: to || "", sdp: pc.localDescription, isVideo: false });
         
         // Show outgoing call screen will be handled by call_ringing event
       } catch(err) {
@@ -1575,9 +2324,88 @@
       }
     };
 
+    // Start Video Call
+    document.getElementById("videoCallBtnHeader").onclick = async () => {
+      if (roomMembers.length < 2) {
+        alert("At least 2 users must be in the room to make a call.");
+        return;
+      }
+      if (roomInCall) {
+        alert("⚠️ Room is in a call. Please wait for the call to end.");
+        return;
+      }
+      
+      // Check camera and microphone availability before starting
+      try {
+        console.log("🔍 Checking camera and microphone availability...");
+        const testStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+        // Release the test stream immediately, we'll get it again in ensurePeerConnection
+        testStream.getTracks().forEach(track => track.stop());
+        console.log("✅ Camera and microphone are available");
+      } catch(err) {
+        console.error("❌ Camera/microphone check failed:", err);
+        let errorMsg = "Camera/microphone not available: " + err.message;
+        if (err.name === 'NotAllowedError') {
+          errorMsg = "Camera/microphone permission denied. Please allow camera and microphone access in your browser settings.";
+        } else if (err.name === 'NotFoundError') {
+          errorMsg = "No camera or microphone found. Please connect a camera and microphone and try again.";
+        } else if (err.name === 'NotReadableError') {
+          errorMsg = "Camera or microphone is being used by another application. Please close other applications and try again.";
+        }
+        alert("❌ " + errorMsg);
+        return;
+      }
+      
+      isVideoCall = true;
+      const to = document.getElementById("to").value.trim();
+      isRoomVideoCall = !to; // Room call if "to" is empty, 1-to-1 if "to" has a value
+      
+      // Stop recording if active
+      if (recorder && recorder.state !== "inactive") {
+        console.log("⏹️ Stopping recording to start call...");
+        recorder.stop();
+        recorder.onstop = null; // Clear the handler to prevent upload
+        isRecording = false;
+        document.getElementById("startRec").classList.remove("recording");
+        document.getElementById("startRec").innerHTML = "<i class='fas fa-microphone'></i>";
+        document.getElementById("startRec").title = "Record Audio";
+        recordedChunks = [];
+        showNotification("<i class='fas fa-stop'></i> Recording stopped for call");
+      }
+      
+      console.log("📹 Video calling:", to || "room", isRoomVideoCall ? "(room call)" : "(1-to-1)");
+      try {
+        // Force a new peer connection when starting a video call
+        await ensurePeerConnection(true, true);
+        
+        // Verify local stream has video tracks
+        if (!localStream || !localStream.getVideoTracks().length) {
+          throw new Error("Video track not available");
+        }
+        
+        // Create offer with video constraints
+        const offer = await pc.createOffer({
+          offerToReceiveAudio: true,
+          offerToReceiveVideo: true
+        });
+        await pc.setLocalDescription(offer);
+        socket.emit("webrtc-offer", { to: to || "", sdp: pc.localDescription, isVideo: true });
+        
+        // Show outgoing call screen will be handled by call_ringing event
+      } catch(err) {
+        console.error("❌ Video call error:", err);
+        alert("Failed to start video call: " + err.message);
+        isInCall = false;
+        roomInCall = false;
+        isVideoCall = false;
+        updateCallStateUI();
+      }
+    };
+
     // Hang up
-    document.getElementById("hangupBtnHeader").onclick = () => {
+    document.getElementById("hangupBtnHeader").onclick = async () => {
       console.log("📵 Hanging up...");
+      const wasVideoCall = isVideoCall;
       socket.emit("webrtc-hangup");
       hideCallScreen();
       if (pc) {
@@ -1589,6 +2417,24 @@
         localStream = null;
       }
       showNotification("<i class='fas fa-phone-slash'></i> Call ended");
+      
+      // Check camera and microphone availability after ending call
+      try {
+        if (wasVideoCall) {
+          console.log("🔍 Checking camera and microphone availability after call...");
+          const testStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+          testStream.getTracks().forEach(track => track.stop());
+          console.log("✅ Camera and microphone are still available");
+        } else {
+          console.log("🔍 Checking microphone availability after call...");
+          const testStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          testStream.getTracks().forEach(track => track.stop());
+          console.log("✅ Microphone is still available");
+        }
+      } catch(err) {
+        console.warn("⚠️ Media check after call ended:", err);
+        // Don't show alert, just log - user can try again
+      }
     };
   </script>
 </body>
